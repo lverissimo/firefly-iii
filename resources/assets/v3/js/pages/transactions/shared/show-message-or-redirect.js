@@ -256,15 +256,17 @@ export function showMessageOrRedirectUser() {
             .getAttribute(
                 "href",
             );
-    baseHref =
-        baseHref.substring(
-            0,
-            baseHref.length -
-                1,
-        );
-    let finalFrom =
-        baseHref +
-        from;
+    const baseUrl = new URL(baseHref);
+    const basePath = baseUrl.pathname.replace(/\/$/, "");
+    const fromPath = from.startsWith("/") ? from : "/" + from;
+    // _from may already include the application's subdirectory.
+    const isPrefixed =
+        basePath !== "" &&
+        (fromPath === basePath || fromPath.startsWith(basePath + "/"));
+    const finalFrom = new URL(
+        isPrefixed ? fromPath : basePath + fromPath,
+        baseUrl.origin,
+    ).href;
 
     if (
         "" !==
